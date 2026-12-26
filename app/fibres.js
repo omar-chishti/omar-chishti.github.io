@@ -161,6 +161,7 @@ export function createFibres(data, colour) {
     },
   });
   const group = new THREE.Group();
+  /** @type {Array<ReturnType<typeof buildPiece> & {mesh: THREE.Mesh}>} */
   const pieces = [];
   let first = 0;
   let start = 0;

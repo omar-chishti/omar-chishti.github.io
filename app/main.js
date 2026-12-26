@@ -249,7 +249,7 @@ function addRow(tract, list) {
     if (event.pointerType !== 'mouse') return;
     if (state.shown.length > 1 && state.shown.includes(tract.id)) setEmphasis(tract.id);
     clearTimeout(dwell);
-    dwell = setTimeout(() => {
+    dwell = window.setTimeout(() => {
       for (const b of tract.bundles) if (!bundles.has(b.id)) load(b.id, b.colour, false);
     }, 140);
   });
