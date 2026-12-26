@@ -26,6 +26,7 @@ function openStage() {
   }
 }
 const stage = openStage();
+stage.renderer.setClearColor(root.dataset.ground === 'ink' ? GROUNDS.ink : GROUNDS.paper, 1);
 
 const data = await (await fetch('./data/tracts.json')).json();
 /** @type {Map<string, any>} */
@@ -40,7 +41,7 @@ const state = {
   /** @type {Set<string>} */ hidden: new Set(),
   brain: false,
   direction: false,
-  paper: localStorage.getItem('ground') === 'paper',
+  paper: root.dataset.ground !== 'ink',
 };
 
 /** @type {Map<string, Bundle>} */
@@ -181,6 +182,7 @@ let groundStop = () => {};
 /** @param {boolean} instant */
 function applyGround(instant) {
   root.dataset.ground = state.paper ? 'paper' : 'ink';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', state.paper ? GROUNDS.paper : GROUNDS.ink);
   const from = groundNow.clone();
   const to = new THREE.Color(state.paper ? GROUNDS.paper : GROUNDS.ink);
   const fromAmbient = state.paper ? 0.26 : 0.52;
@@ -351,13 +353,21 @@ function buildCaption() {
   caption.append(list);
 }
 
+/** Rebuilds the caption; in the scrolled sheet the index below it keeps its place under the finger. */
+function changeCaption() {
+  const sheet = $('sheet');
+  const before = index.offsetTop;
+  buildCaption();
+  if (sheet.scrollTop > 0) sheet.scrollTop += index.offsetTop - before;
+}
+
 // The text changes only while the caption is hidden, so Safari never shows the old and the new together.
 function renderCaption() {
   if (captionFor === state.focus) return;
   captionFor = state.focus;
   const turn = ++captionTurn;
   if (reducedMotion) {
-    buildCaption();
+    changeCaption();
     return;
   }
   caption.classList.add('out');
@@ -365,7 +375,7 @@ function renderCaption() {
     () => {
       if (turn !== captionTurn) return;
       caption.style.visibility = 'hidden';
-      buildCaption();
+      changeCaption();
       void caption.offsetWidth;
       caption.style.visibility = '';
       caption.classList.remove('out');
@@ -576,7 +586,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 const wide = matchMedia('(min-width: 1033px)');
-const place = () => stage.setOffset(wide.matches ? Math.min(0.07, 110 / window.innerWidth) : 0, wide.matches ? -0.03 : 0);
+const place = () => (wide.matches ? stage.setOffset(Math.min(0.07, 110 / window.innerWidth), -0.03) : stage.setOffset(0, 0.03, 104, 98));
 wide.addEventListener('change', place);
 
 // Opening: the camera glides to the left view while the fibres grow, then the words arrive.

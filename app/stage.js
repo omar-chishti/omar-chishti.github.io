@@ -45,11 +45,13 @@ export function createStage(canvas, options) {
   /** @type {Array<(view: ViewName | null) => void>} */
   const viewListeners = [];
   const offset = new THREE.Vector2();
+  const half = new THREE.Vector2(HALF_WIDTH, HALF_HEIGHT);
+  let fitted = 0;
   let queued = false;
 
   const distanceFor = () => {
     const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    return Math.max(HALF_HEIGHT / tan, HALF_WIDTH / (tan * camera.aspect));
+    return Math.max(half.y / tan, half.x / (tan * camera.aspect));
   };
 
   function frame(/** @type {number} */ now) {
@@ -76,6 +78,9 @@ export function createStage(canvas, options) {
     camera.aspect = w / h;
     camera.setViewOffset(w, h, -offset.x * w, -offset.y * h, w, h);
     camera.updateProjectionMatrix();
+    const fit = distanceFor();
+    if (fitted && fit !== fitted) camera.position.sub(controls.target).multiplyScalar(fit / fitted).add(controls.target);
+    fitted = fit;
     invalidate();
   }
 
@@ -113,7 +118,8 @@ export function createStage(canvas, options) {
   function setView(name, timing = {}) {
     cancelView();
     const from = camera.position.clone().sub(controls.target);
-    const to = new THREE.Vector3(...VIEWS[name]).normalize().multiplyScalar(distanceFor());
+    const to = new THREE.Vector3(...VIEWS[name]).normalize();
+    from.divideScalar(distanceFor());
     const fromTarget = controls.target.clone();
     const a = new THREE.Spherical().setFromVector3(from);
     const b = new THREE.Spherical().setFromVector3(to);
@@ -125,7 +131,7 @@ export function createStage(canvas, options) {
     cancelView = animate(
       timing.duration ?? 800,
       (t) => {
-        s.set(a.radius + (b.radius - a.radius) * t, a.phi + (b.phi - a.phi) * t, a.theta + turn * t);
+        s.set((a.radius + (b.radius - a.radius) * t) * distanceFor(),a.phi + (b.phi - a.phi) * t, a.theta + turn * t);
         controls.target.copy(fromTarget).multiplyScalar(1 - t);
         camera.position.setFromSpherical(s).add(controls.target);
         camera.lookAt(controls.target);
@@ -167,9 +173,13 @@ export function createStage(canvas, options) {
     onRender: (fn) => beforeRender.push(fn),
     /** @param {(view: ViewName | null) => void} fn */
     onView: (fn) => viewListeners.push(fn),
-    /** Shifts the picture so its centre sits clear of the panels. @param {number} x @param {number} y */
-    setOffset(x, y) {
+    /**
+     * Shifts the picture so its centre sits clear of the panels, and sets the half extents (mm) a view must fit.
+     * @param {number} x @param {number} y @param {number} [halfHeight] @param {number} [halfWidth]
+     */
+    setOffset(x, y, halfHeight = HALF_HEIGHT, halfWidth = HALF_WIDTH) {
       offset.set(x, y);
+      half.set(halfWidth, halfHeight);
       resize();
     },
   };

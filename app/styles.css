@@ -307,34 +307,115 @@ kbd { font-family: inherit; font-variant-numeric: lining-nums; border: 1px solid
 .fallback, .no-webgl #caption { position: fixed; inset: auto var(--edge) var(--edge) auto; max-width: 24rem; }
 .fallback img { display: block; width: 100%; margin-top: 1rem; }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 1032px) {
   :root { --control-h: 44px; --control-px: 18px; --control-fs: 0.92rem; }
+  button { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
   .key, .key-space { height: 2.75rem; width: 2.75rem; }
-  .name, .parts button { line-height: 2.75rem; }
+  #index li { min-height: 2.75rem; }
+  .name { flex: 1; min-height: 2.75rem; line-height: 1.25; white-space: normal; }
+  .parts button { width: 100%; line-height: 2.75rem; }
   #index h2 { margin-left: 2.75rem; }
   #compass g { pointer-events: none; }
+  .name:active, .parts button:active, .switch button:active { color: var(--ink-1); transition-duration: 0s; }
+
+  /* A plus adds the tract; shown, its upright folds away and leaves the tract's own line. */
+  .key > span { position: relative; width: 13px; background: var(--ink-4); transform: none; }
+  .key > span::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: -6px;
+    width: 1px;
+    height: 13px;
+    background: inherit;
+    transition: transform 280ms var(--ease-settle);
+  }
+  .key[aria-pressed='true'] > span::before, [aria-pressed='true'] > .key > span::before { transform: scaleY(0); }
+
+  dialog form { position: sticky; top: 0; z-index: 1; height: 0; }
+  dialog .close { background: var(--ground); }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  dialog .keys { display: none; }
 }
 
 @media (max-width: 1032px) {
-  body { display: grid; grid-template-rows: 56svh 1fr; height: 100svh; }
-  #stage { position: static; grid-row: 1; }
+  :root {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    --control-px: 12px;
+    --panel: 0px;
+    --pad-l: max(var(--edge), env(safe-area-inset-left));
+    --pad-r: max(var(--edge), env(safe-area-inset-right));
+    --pad-t: max(var(--edge), calc(env(safe-area-inset-top) + 0.5rem));
+  }
+  body {
+    display: grid;
+    grid-template: min(50svh, 100vw) auto minmax(0, 1fr) / minmax(0, 1fr);
+    height: 100svh;
+  }
+  #stage { position: static; grid-area: 1 / 1; min-width: 0; min-height: 0; }
+
+  .masthead { top: var(--pad-t); left: var(--pad-l); right: calc(var(--panel) + var(--pad-r) + var(--control-h) + 0.5rem); pointer-events: none; }
+  .masthead a { display: inline-block; margin-block: -0.7rem; padding-block: 0.7rem; pointer-events: auto; }
+  #tool-about { position: fixed; top: var(--pad-t); right: calc(var(--panel) + var(--pad-r)); }
+  #compass { position: static; grid-area: 1 / 1; place-self: end; width: 5rem; height: 5rem; margin: 0 calc(var(--pad-r) - 0.6rem) 0.2rem 0; }
+  #compass text { font-size: 14px; }
+
+  #tools { position: static; grid-area: 2 / 1; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; padding: 0.4rem var(--pad-r) 0.8rem var(--pad-l); }
+  #tools::after { content: ''; order: 3; flex: 0 0 100%; }
+  .tool-row { display: contents; }
+  .switch { flex: 1 1 auto; }
+  .switch.letters { flex-basis: 12rem; }
+  .switch.letters button { min-width: 0; font-size: 0.95rem; }
+  #tool-view { order: 1; }
+  #tool-brain { order: 2; }
+  #tool-colour { order: 4; }
+  #tool-ground { order: 5; }
+
   #sheet {
     display: flex;
     flex-direction: column;
-    grid-row: 2;
+    grid-area: 3 / 1;
     overflow-y: auto;
+    overflow-anchor: none;
     overscroll-behavior: contain;
-    padding: 1.1rem var(--edge) calc(var(--edge) + env(safe-area-inset-bottom));
+    padding: 1.1rem var(--pad-r) calc(var(--edge) + env(safe-area-inset-bottom)) var(--pad-l);
     border-top: 1px solid var(--rule-strong);
   }
-  #caption { position: static; width: auto; order: 1; max-width: 34rem; }
+  #caption, .no-webgl #caption { position: static; width: auto; order: 1; max-width: 34rem; }
   #caption h2 { font-size: 1.9rem; }
   #index { position: static; width: auto; order: 2; overflow: visible; margin-top: 0.6rem; padding-bottom: 0; -webkit-mask-image: none; mask-image: none; font-size: inherit; }
-  .name { white-space: normal; }
-  #tools { top: auto; bottom: calc(44svh + 0.6rem); left: var(--edge); right: var(--edge); justify-items: start; }
-  .tool-row { flex-wrap: wrap; }
-  #compass { left: auto; right: 0.6rem; top: 0.5rem; bottom: auto; width: 4.2rem; height: 4.2rem; }
-  .masthead p { display: none; }
+
+  dialog { padding: 1.5rem 1.4rem 1.75rem; }
+  dialog .close { margin: -0.5rem -0.4rem 0.5rem 1rem; }
+}
+
+@media (max-width: 389px) {
+  :root { --control-px: 8px; }
+}
+
+@media (max-width: 1032px) and (min-width: 740px) and (orientation: portrait) {
+  #tools::after { display: none; }
+  #sheet { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
+  #caption { position: sticky; top: 0; }
+  #index { margin-top: 0; columns: 2; column-gap: 1.5rem; font-size: 1rem; }
+  #index li { break-inside: avoid; }
+  #index h2 { break-after: avoid; }
+  #index h2:nth-of-type(2) { break-before: column; }
+}
+
+/* On its side, the picture keeps the full height and the panel stands beside it. */
+@media (max-width: 1032px) and (orientation: landscape) {
+  :root { --control-px: 8px; --panel: calc(22.5rem + var(--pad-r)); }
+  body { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--panel); }
+  #stage, #compass { grid-area: 1 / 1 / 3 / 2; }
+  #compass { margin: 0 0 max(0.2rem, env(safe-area-inset-bottom)) 0; }
+  .masthead { right: calc(var(--panel) + var(--control-h) + 0.5rem); }
+  #tool-about { right: var(--panel); }
+  #tools { grid-area: 1 / 2; padding: var(--pad-t) var(--pad-r) 0.8rem 1.25rem; }
+  #sheet { grid-area: 2 / 2; margin-left: 1.25rem; padding-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

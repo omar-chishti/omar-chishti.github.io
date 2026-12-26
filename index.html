@@ -6,7 +6,7 @@
   <title>White Matter Tract Explorer</title>
   <meta name="description" content="A 3D viewer of 25 white-matter tracts of the human brain, drawn from Human Connectome Project tractography.">
   <meta name="author" content="Omar Chishti">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#f1ece0">
   <link rel="canonical" href="https://omar-chishti.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://omar-chishti.github.io/">
@@ -15,12 +15,18 @@
   <meta property="og:image" content="https://omar-chishti.github.io/tractograms_final.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M6 22C8 10 20 6 26 12M6 25C10 15 20 11 27 16M8 27C13 19 21 16 27 20' fill='none' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>
+    (function (root) {
+      var ink = false;
+      try { ink = localStorage.getItem('ground') === 'ink'; } catch (e) {}
+      root.dataset.ground = ink ? 'ink' : 'paper';
+      if (ink) document.querySelector('meta[name="theme-color"]').content = '#000000';
+      root.classList.add('js');
+      setTimeout(function () { root.classList.add('ready'); }, 6000);
+    })(document.documentElement);
+  </script>
   <link rel="preload" href="./vendor/fonts/ETbb-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./app/styles.css">
-  <script>
-    document.documentElement.classList.add('js');
-    setTimeout(function () { document.documentElement.classList.add('ready'); }, 6000);
-  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -60,8 +66,8 @@
         <button type="button" role="radio" aria-checked="false" data-value="direction" title="Colour by direction">Direction</button>
       </div>
       <div class="switch" id="tool-ground" role="radiogroup" aria-label="Ground">
-        <button type="button" role="radio" aria-checked="true" data-value="ink">Black</button>
-        <button type="button" role="radio" aria-checked="false" data-value="paper">Paper</button>
+        <button type="button" role="radio" aria-checked="true" data-value="paper">Paper</button>
+        <button type="button" role="radio" aria-checked="false" data-value="ink">Black</button>
       </div>
       <button type="button" class="pill round" id="tool-about" aria-label="About"><span aria-hidden="true">i</span></button>
     </div>
@@ -93,13 +99,13 @@
       <dt>Rotate</dt><dd>Drag</dd>
       <dt>Zoom</dt><dd>Scroll or pinch</dd>
       <dt>Move</dt><dd>Right-drag, or drag with two fingers</dd>
-      <dt>Reset the view</dt><dd>Double-click</dd>
+      <dt class="keys">Reset the view</dt><dd class="keys">Double-click</dd>
       <dt>Add a tract</dt><dd>Click the mark beside its name</dd>
-      <dt>Next and previous tract</dt><dd>Down and up arrow keys</dd>
-      <dt>Brain</dt><dd><kbd>B</kbd></dd>
-      <dt>Colour by direction</dt><dd><kbd>C</kbd></dd>
-      <dt>Paper</dt><dd><kbd>D</kbd></dd>
-      <dt>Views</dt><dd><kbd>1</kbd> to <kbd>6</kbd>, or a letter on the compass</dd>
+      <dt class="keys">Next and previous tract</dt><dd class="keys">Down and up arrow keys</dd>
+      <dt class="keys">Brain</dt><dd class="keys"><kbd>B</kbd></dd>
+      <dt class="keys">Colour by direction</dt><dd class="keys"><kbd>C</kbd></dd>
+      <dt class="keys">Paper</dt><dd class="keys"><kbd>D</kbd></dd>
+      <dt class="keys">Views</dt><dd class="keys"><kbd>1</kbd> to <kbd>6</kbd>, or a letter on the compass</dd>
     </dl>
     <p>Direction colours follow the tractography convention: red for left to right, green for front to back, blue for top to bottom. The letters stand for left, right, anterior, posterior, superior and inferior.</p>
     <h3>Cite</h3>
