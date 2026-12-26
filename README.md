@@ -1,6 +1,6 @@
 # White Matter Tract Explorer
 
-A 3D viewer of the brain's white-matter tracts. I built it in 2023; it was used to teach medical students at Johns Hopkins.
+A 3D viewer of the brain's white-matter tracts. I built it in 2023 while working at the Department of Neurosurgery, Yale School of Medicine. It was used to teach medical students at Johns Hopkins.
 
 **[omar-chishti.github.io](https://omar-chishti.github.io)**
 
@@ -12,14 +12,14 @@ I processed Human Connectome Project diffusion MRI in DSI Studio. The page draws
 
 ## Run locally
 
-    python3 -m http.server 8000
+    python3 tools/preview.py 8000
 
 ## Layout
 
 - `index.html`, `app/`: the page, its styles and scripts
 - `data/tracts.json`: names, groups, colours and captions
 - `models/`: one `.fib` file of streamlines per bundle, and the brain surface
-- `tools/`: the scripts that build `models/` from MRtrix `.tck` files
+- `tools/`: the scripts that build `models/` from MRtrix `.tck` files, and the preview server
 - `vendor/`: three.js and the ETbb typeface
 - `demo.html`, `yale_brain_atlas_demo.html`, `legacy/`: two Yale Brain Atlas demos from 2023
 
