@@ -1,172 +1,34 @@
 # White Matter Tract Explorer
 
-An interactive three-dimensional visualization of white matter pathways in the human brain. Developed in 2023 as an educational tool for neuroscience students, researchers, and anyone interested in neuroanatomy.
+A 3D viewer of the brain's white-matter tracts. I built it in 2023; it was used to teach medical students at Johns Hopkins.
 
-**[View Live Application →](https://omar-chishti.github.io)**
+**[omar-chishti.github.io](https://omar-chishti.github.io)**
 
 ![White Matter Tract Explorer](tractograms_final.png)
 
----
+I processed Human Connectome Project diffusion MRI in DSI Studio. The page draws the tractography streamlines with [three.js](https://threejs.org/), in plain HTML, CSS and JavaScript with no build step. The 2023 version showed models I built in Blender; the tag `legacy-2025-11` keeps it.
 
-## Overview
+`?tract=` links to one tract or several: [`?tract=af`](https://omar-chishti.github.io/?tract=af) opens the left arcuate fasciculus. [`?tract=slf+uf&brain=1`](https://omar-chishti.github.io/?tract=slf+uf&brain=1) opens two tracts inside the brain. Links to the 2023 version, such as `?tract=L_AF.glb`, still open the same tract.
 
-This web-based application presents 25 major white matter tracts derived from high-resolution diffusion MRI tractography data. Built using modern web technologies (WebGL, Web Components), it provides an intuitive interface for exploring the structural connectivity of the human brain with support for augmented reality on compatible devices.
+## Run locally
 
-## Features
+    python3 -m http.server 8000
 
-- **Interactive 3D Visualization**: Rotate, zoom, and pan through 25+ white matter tract models
-- **Brain Overlay**: Toggle transparent brain anatomy for anatomical context
-- **Dark Mode**: Optimized viewing experience for different lighting conditions
-- **Augmented Reality**: View models in physical space on compatible devices
-- **Responsive Design**: Seamless experience across desktop and mobile platforms
+## Layout
 
-## Technical Stack
+- `index.html`, `app/`: the page, its styles and scripts
+- `data/tracts.json`: names, groups, colours and captions
+- `models/`: one `.fib` file of streamlines per bundle, and the brain surface
+- `tools/`: the scripts that build `models/` from MRtrix `.tck` files
+- `vendor/`: three.js and the ETbb typeface
+- `demo.html`, `yale_brain_atlas_demo.html`, `legacy/`: two Yale Brain Atlas demos from 2023
 
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- [Google Model Viewer](https://modelviewer.dev/) (Web Component)
-- GLB (GL Transmission Format) 3D models
-- Blender (for creating models)
-- DSI Studio (for processing difussion MRI data)
+## Rebuild the models
 
-## Live Demo
+The `.tck` sources are not in this repository.
 
-Visit the live application: **[https://omar-chishti.github.io](https://omar-chishti.github.io)**
+    TRACT_SOURCES=/path/to/tck node tools/build-all.mjs
 
-**Interface**
-- Classical typography (Cinzel and Crimson Text)
-- Light and dark viewing modes
-- Keyboard shortcuts for efficient navigation
-- Responsive design for desktop and mobile devices
-- Augmented reality view on compatible devices
+## Credits
 
-**Technical**
-- Pure HTML5, CSS3, and vanilla JavaScript
-- No framework dependencies
-- Schema.org structured data for academic SEO
-- Optimized GLB model format for fast loading
-
-## White Matter Tracts
-
-The visualization includes 25 hand-modeled fiber pathways:
-
-**Association Tracts** — *Connecting regions within the same hemisphere*
-- Arcuate Fasciculus (L_AF)
-- Cingulum (L_CG)
-- Extreme Capsule (L_EMC)
-- Frontal Aslant Tract (L_FAT)
-- Inferior Frontooccipital Fasciculus (L_IFOF)
-- Inferior Longitudinal Fasciculus (L_ILF)
-- Middle Longitudinal Fasciculus (L_mLF)
-- Parietal Aslant Tract (L_PAT)
-- Superior Longitudinal Fasciculus (L_SLF)
-- Uncinate Fasciculus (L_UF)
-- Vertical Occipital Fasciculus (L_VOF)
-
-**Projection Tracts** — *Connecting cortex with subcortical structures*
-- Acoustic Radiation (AR_L)
-- Corticobulbar Tract (CBT_L)
-- Corticopontine Tract (CPT_L)
-- Corticostriatal Tract (CS_L)
-- Corticospinal Tract (CST_L)
-- Dentatorubrothalamic Tract (DRTT_L)
-- Fornix (F_L)
-- Medial Lemniscus (ML_L)
-- Optic Radiation (OR_L)
-- Reticulospinal Tract (RST_L)
-- Thalamic Radiation (TR_L)
-
-**Commissural Tracts** — *Connecting the two hemispheres*
-- Anterior Commissure (AC)
-- Corpus Callosum (CC)
-
-**Cerebellar Structure**
-- Cerebellum (L_CB)
-
-## Controls
-
-**Mouse and Touch**
-- Rotate: Click and drag (single-finger drag on touch)
-- Zoom: Scroll wheel (pinch gesture on touch)
-- Pan: Right-click and drag (two-finger drag on touch)
-
-**Keyboard Shortcuts**
-- `i` or `?` — Open information modal
-- `Esc` — Close modal
-- `d` — Toggle dark mode
-- `b` — Toggle brain overlay
-
-**Deep Linking**
-- Share specific tracts using URL parameters: `?tract=L_AF.glb`
-- Example: [Arcuate Fasciculus](https://omar-chishti.github.io/?tract=L_AF.glb)
-
-## Browser Support
-
-- Chrome/Edge 90+ (recommended)
-- Safari 14+
-- Firefox 88+
-- Mobile browsers: iOS 12+, Android 8+
-- AR capabilities: ARCore (Android) and ARKit (iOS)
-
-## Technical Implementation
-
-**Architecture**
-- Google Model Viewer web component for 3D rendering
-- GLB format models with transparent brain overlay variants
-- LocalStorage for persistent user preferences
-- URL parameter handling for shareable tract links
-
-**Typography**
-- Cinzel (inspired by Roman inscriptions, Trajan-like)
-- Crimson Text (refined serif with Garamond/Bembo characteristics)
-
-**File Structure**
-```
-omar-chishti.github.io/
-├── index.html                    Main application
-├── white-matter-tract-explorer.html   Portfolio URL
-├── styles.css                    Complete stylesheet
-├── script.js                     Application logic
-├── LICENSE                       MIT License
-├── robots.txt                    SEO configuration
-├── sitemap.xml                   Site structure
-├── *.glb                        Individual tract models
-├── *_glass.glb                  Brain overlay variants
-└── tractograms_final.png        Preview image
-```
-
-## Local Development
-
-Clone and serve the repository:
-
-```bash
-git clone https://github.com/omar-chishti/omar-chishti.github.io.git
-cd omar-chishti.github.io
-python -m http.server 8000
-```
-
-Open `http://localhost:8000` in your browser.
-
-## Citation
-
-If you use this visualization in your research or educational materials, please cite:
-
-> Chishti, O. (2023). *White Matter Tract Explorer: Interactive 3D Visualization of Human Neuroanatomy*. https://omar-chishti.github.io/white-matter-tract-explorer.html
-
-## Data Attribution
-
-3D tract models are derived from diffusion MRI tractography data courtesy of the [Human Connectome Project](https://www.humanconnectome.org/). This visualization tool is intended for educational and research purposes only.
-
-## Acknowledgments
-
-- Human Connectome Project for tractography data
-- Google Model Viewer team for the excellent 3D viewer component
-- DSI Studio
-- The neuroscience and neuroimaging communities
-
-## License
-
-MIT License — See [LICENSE](LICENSE) file for complete terms.
-
-**Built for neuroscience education.**
+Tracts derive from [Human Connectome Project](https://www.humanconnectome.org/) data. three.js and ETbb are MIT-licensed, as is this repository.

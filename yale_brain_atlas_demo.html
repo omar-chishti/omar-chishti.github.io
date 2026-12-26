@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="description" content="&lt;model-viewer&gt; template">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link type="text/css" href="./styles.css" rel="stylesheet"/>
+    <link type="text/css" href="./legacy/styles.css" rel="stylesheet"/>
     <!-- OPTIONAL: The :focus-visible polyfill removes the focus ring for some input types -->
     <script src="https://unpkg.com/focus-visible@5.0.2/dist/focus-visible.js" defer></script>
   </head>
@@ -148,7 +148,7 @@
   }
 </style>
     <!-- <model-viewer> HTML element -->
-    <model-viewer id = "yale_brain_atlas" src="yale_atlas.glb" ar ar-modes="webxr scene-viewer quick-look" camera-controls poster="yale_atlas.png" shadow-intensity="1" auto-rotate camera-orbit="-193.2deg 100.5deg 374.8m" field-of-view="29.21deg">
+    <model-viewer id = "yale_brain_atlas" src="legacy/yale_atlas.glb" ar ar-modes="webxr scene-viewer quick-look" camera-controls poster="legacy/yale_atlas.png" shadow-intensity="1" auto-rotate camera-orbit="-193.2deg 100.5deg 374.8m" field-of-view="29.21deg">
     <button class="hotspot" slot="hotspot-3" data-surface="301 0 37 173 36 0.307 0.424 0.269" data-visibility-attribute="visible">
         <div class="HotspotAnnotation">Temporal
             Body</div>
@@ -188,7 +188,7 @@
         View in your space
     </button>
     <div id="ar-prompt">
-        <img src="https://modelviewer.dev/shared-assets/icons/hand.png">
+        <img src="legacy/ar_hand_prompt.png">
     </div>
     <div id="controls" class="dim">
     <label for="show-annotations">Show Annotations:</label>
@@ -198,9 +198,8 @@
     
    
 
-    <script src="script.js"></script>
     <!-- Loads <model-viewer> for browsers: -->
-    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+    <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
     <script type="module">
       const modelViewer = document.querySelector("#yale_brain_atlas");
       const checkbox = modelViewer.querySelector('#show-annotations');
