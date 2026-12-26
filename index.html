@@ -17,6 +17,10 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M6 22C8 10 20 6 26 12M6 25C10 15 20 11 27 16M8 27C13 19 21 16 27 20' fill='none' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preload" href="./vendor/fonts/ETbb-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./app/styles.css">
+  <script>
+    document.documentElement.classList.add('js');
+    setTimeout(function () { document.documentElement.classList.add('ready'); }, 6000);
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -38,53 +42,66 @@
 <body>
   <canvas id="stage" role="img" aria-label="Three-dimensional view of the selected tracts"></canvas>
 
-  <header class="masthead">
+  <header class="masthead enter" style="--wait: 500ms">
     <h1>White Matter Tract Explorer</h1>
     <p><a href="https://www.omarchishti.com/">Omar Chishti</a></p>
   </header>
 
   <div id="sheet">
-    <nav id="index" aria-label="Tracts"></nav>
+    <nav id="index" class="enter" style="--wait: 1500ms" aria-label="Tracts"></nav>
     <section id="caption" aria-live="polite"></section>
   </div>
 
-  <div id="tools">
-    <div class="tool-row" role="group" aria-label="Display">
-      <button type="button" id="tool-brain" aria-pressed="false">Brain</button>
-      <button type="button" id="tool-direction" aria-pressed="false">Direction colours</button>
-      <button type="button" id="tool-paper" aria-pressed="false">Paper</button>
-      <button type="button" id="tool-about">About</button>
+  <div id="tools" class="enter" style="--wait: 1800ms">
+    <div class="tool-row">
+      <button type="button" class="pill" id="tool-brain" aria-pressed="false">Brain</button>
+      <div class="switch" id="tool-colour" role="radiogroup" aria-label="Colour">
+        <button type="button" role="radio" aria-checked="true" data-value="tract" title="Colour by tract">Tract</button>
+        <button type="button" role="radio" aria-checked="false" data-value="direction" title="Colour by direction">Direction</button>
+      </div>
+      <div class="switch" id="tool-ground" role="radiogroup" aria-label="Ground">
+        <button type="button" role="radio" aria-checked="true" data-value="ink">Black</button>
+        <button type="button" role="radio" aria-checked="false" data-value="paper">Paper</button>
+      </div>
+      <button type="button" class="pill round" id="tool-about" aria-label="About"><span aria-hidden="true">i</span></button>
     </div>
-    <div class="tool-row" role="group" aria-label="View">
-      <button type="button" data-view="left">Left</button>
-      <button type="button" data-view="right">Right</button>
-      <button type="button" data-view="front">Front</button>
-      <button type="button" data-view="back">Back</button>
-      <button type="button" data-view="top">Top</button>
-      <button type="button" data-view="bottom">Bottom</button>
+    <div class="tool-row">
+      <div class="switch letters" id="tool-view" role="radiogroup" aria-label="View">
+        <button type="button" role="radio" aria-checked="false" data-value="left" aria-label="From the left" title="From the left">L</button>
+        <button type="button" role="radio" aria-checked="false" data-value="right" aria-label="From the right" title="From the right">R</button>
+        <button type="button" role="radio" aria-checked="false" data-value="front" aria-label="From the front" title="From the front">A</button>
+        <button type="button" role="radio" aria-checked="false" data-value="back" aria-label="From the back" title="From the back">P</button>
+        <button type="button" role="radio" aria-checked="false" data-value="top" aria-label="From above" title="From above">S</button>
+        <button type="button" role="radio" aria-checked="false" data-value="bottom" aria-label="From below" title="From below">I</button>
+      </div>
     </div>
   </div>
 
-  <svg id="compass" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+  <svg id="compass" class="enter" style="--wait: 2100ms" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
 
   <dialog id="about" aria-labelledby="about-title">
-    <form method="dialog"><button class="close" aria-label="Close">Close</button></form>
+    <form method="dialog">
+      <button class="pill round close" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true" focusable="false"><path d="M3 3 13 13M13 3 3 13"/></svg>
+      </button>
+    </form>
     <h2 id="about-title">White Matter Tract Explorer</h2>
-    <p>A 3D viewer of 25 white-matter tracts of the human brain. I built it in 2023, and it was used to teach medical students at Johns Hopkins.</p>
-    <p>The tracts are tractography streamlines from Human Connectome Project diffusion MRI, processed in DSI Studio. Tracts that have a left and a right member are shown for the left hemisphere.</p>
+    <p>A 3D viewer of 25 white-matter tracts of the human brain. I built it in 2023 while working at the Department of Neurosurgery, Yale School of Medicine. It was used to teach medical students at Johns Hopkins.</p>
+    <p>The tracts are tractography streamlines from Human Connectome Project diffusion MRI, processed in DSI Studio. Tracts with a left and a right member are shown for the left hemisphere.</p>
     <h3>Controls</h3>
     <dl>
       <dt>Rotate</dt><dd>Drag</dd>
       <dt>Zoom</dt><dd>Scroll or pinch</dd>
       <dt>Move</dt><dd>Right-drag, or drag with two fingers</dd>
+      <dt>Reset the view</dt><dd>Double-click</dd>
+      <dt>Add a tract</dt><dd>Click the mark beside its name</dd>
       <dt>Next and previous tract</dt><dd>Down and up arrow keys</dd>
       <dt>Brain</dt><dd><kbd>B</kbd></dd>
-      <dt>Direction colours</dt><dd><kbd>C</kbd></dd>
+      <dt>Colour by direction</dt><dd><kbd>C</kbd></dd>
       <dt>Paper</dt><dd><kbd>D</kbd></dd>
-      <dt>Views</dt><dd><kbd>1</kbd> to <kbd>6</kbd></dd>
-      <dt>About</dt><dd><kbd>I</kbd> or <kbd>?</kbd></dd>
+      <dt>Views</dt><dd><kbd>1</kbd> to <kbd>6</kbd>, or a letter on the compass</dd>
     </dl>
-    <p>Direction colours follow the tractography convention: red for left to right, green for front to back, blue for top to bottom.</p>
+    <p>Direction colours follow the tractography convention: red for left to right, green for front to back, blue for top to bottom. The letters stand for left, right, anterior, posterior, superior and inferior.</p>
     <h3>Cite</h3>
     <p class="cite">Chishti, O. (2023). <em>White Matter Tract Explorer: Interactive 3D Visualization of Human Neuroanatomy</em>. https://omar-chishti.github.io/white-matter-tract-explorer.html</p>
     <p><a href="https://github.com/omar-chishti/omar-chishti.github.io">Source on GitHub</a>, MIT licence. Data: <a href="https://www.humanconnectome.org/">Human Connectome Project</a>.</p>

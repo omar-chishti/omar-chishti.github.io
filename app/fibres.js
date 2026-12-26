@@ -2,6 +2,9 @@
 
 import * as THREE from 'three';
 
+// Safari on this Intel Mac drew 32-bit indices as 16-bit (26 Dec 2026), so each piece stays within 16 bits.
+const PIECE_VERTICES = 65536;
+
 const vertexShader = /* glsl */ `
 attribute vec4 aDir;
 attribute float aAlong;
@@ -9,6 +12,7 @@ uniform float uRadius;
 uniform float uPixel;
 varying float vAcross;
 varying float vAlong;
+varying float vPhase;
 varying float vCover;
 varying float vDepth;
 varying vec3 vOut;
@@ -21,16 +25,18 @@ void main() {
   vec3 o = cross(t, v);
   float len = length(o);
   o = len > 1e-4 ? o / len : vec3(1.0, 0.0, 0.0);
+  float side = sign(aDir.w);
   float least = -mv.z * uPixel * 0.6;
   float r = max(uRadius, least);
   vCover = uRadius / r;
-  vAcross = aDir.w;
+  vAcross = side;
   vAlong = aAlong;
+  vPhase = (abs(aDir.w) - 0.2126) / 0.7874;
   vDepth = -mv.z;
   vOut = o;
   vView = v;
-  vAxis = abs(aDir.xzy);
-  mv.xyz += o * aDir.w * r;
+  vAxis = abs(normalize(aDir.xzy));
+  mv.xyz += o * side * r;
   gl_Position = projectionMatrix * mv;
 }`;
 
@@ -40,19 +46,22 @@ uniform vec3 uColour;
 uniform vec3 uGround;
 uniform float uDirection;
 uniform float uReveal;
+uniform float uStagger;
 uniform float uPresence;
 uniform float uAmbient;
 uniform float uNear;
 uniform float uFar;
 varying float vAcross;
 varying float vAlong;
+varying float vPhase;
 varying float vCover;
 varying float vDepth;
 varying vec3 vOut;
 varying vec3 vView;
 varying vec3 vAxis;
 void main() {
-  if (abs(vAlong - 0.5) * 2.0 > uReveal) discard;
+  float grown = clamp(uReveal * (1.0 + uStagger) - vPhase * uStagger, 0.0, 1.0);
+  if (grown <= 0.0 || abs(vAlong - 0.5) * 2.0 > grown) discard;
   float h = sqrt(max(0.0, 1.0 - vAcross * vAcross));
   vec3 n = normalize(vOut * vAcross + vView * h);
   vec3 light = normalize(vec3(-0.35, 0.55, 0.76));
@@ -67,39 +76,44 @@ void main() {
 }`;
 
 /**
- * @param {{lineCount: number, pointCount: number, counts: Uint16Array, positions: Float32Array}} data
- * @param {string} colour
+ * @param {Float32Array} positions scene-space points of consecutive lines
+ * @param {Uint16Array} counts points per line
+ * @param {number} first index of the first line
+ * @param {number} last index after the last line
+ * @param {number} start index of the first point
  */
-export function createFibres(data, colour) {
-  const { lineCount, pointCount, counts, positions } = data;
-  const position = new Float32Array(pointCount * 6);
-  const dir = new Int8Array(pointCount * 8);
-  const along = new Float32Array(pointCount * 2);
-  const index = new Uint32Array((pointCount - lineCount) * 6);
-  const lineEnd = new Uint32Array(lineCount);
+function buildPiece(positions, counts, first, last, start) {
+  let points = 0;
+  for (let l = first; l < last; l++) points += counts[l];
+  const position = new Float32Array(points * 6);
+  const dir = new Int8Array(points * 8);
+  const along = new Float32Array(points * 2);
+  const index = new Uint16Array((points - (last - first)) * 6);
+  const lineEnd = new Uint32Array(last - first);
   let p = 0;
   let i = 0;
-  for (let l = 0; l < lineCount; l++) {
+  for (let l = first; l < last; l++) {
     const n = counts[l];
+    // The sign is the ribbon's side; the size is when this line starts to grow, 27 to 127.
+    const phase = 27 + ((Math.imul(l, 2654435761) >>> 0) % 101);
     for (let k = 0; k < n; k++) {
-      const a = (p + Math.max(k - 1, 0)) * 3;
-      const b = (p + Math.min(k + 1, n - 1)) * 3;
-      let tx = positions[b] - positions[a];
-      let ty = positions[b + 1] - positions[a + 1];
-      let tz = positions[b + 2] - positions[a + 2];
-      const len = Math.hypot(tx, ty, tz) || 1;
-      tx = Math.round((tx / len) * 127);
-      ty = Math.round((ty / len) * 127);
-      tz = Math.round((tz / len) * 127);
-      const s = k / (n - 1);
+      const a = (start + p + Math.max(k - 1, 0)) * 3;
+      const b = (start + p + Math.min(k + 1, n - 1)) * 3;
+      const c = (start + p + k) * 3;
+      const tx = positions[b] - positions[a];
+      const ty = positions[b + 1] - positions[a + 1];
+      const tz = positions[b + 2] - positions[a + 2];
+      const scale = 127 / (Math.hypot(tx, ty, tz) || 1);
       for (let side = 0; side < 2; side++) {
         const v = (p + k) * 2 + side;
-        position.set(positions.subarray((p + k) * 3, (p + k) * 3 + 3), v * 3);
-        dir[v * 4] = tx;
-        dir[v * 4 + 1] = ty;
-        dir[v * 4 + 2] = tz;
-        dir[v * 4 + 3] = side ? 127 : -127;
-        along[v] = s;
+        position[v * 3] = positions[c];
+        position[v * 3 + 1] = positions[c + 1];
+        position[v * 3 + 2] = positions[c + 2];
+        dir[v * 4] = Math.round(tx * scale);
+        dir[v * 4 + 1] = Math.round(ty * scale);
+        dir[v * 4 + 2] = Math.round(tz * scale);
+        dir[v * 4 + 3] = side ? phase : -phase;
+        along[v] = k / (n - 1);
       }
       if (k < n - 1) {
         const v = (p + k) * 2;
@@ -112,14 +126,22 @@ export function createFibres(data, colour) {
       }
     }
     p += n;
-    lineEnd[l] = i;
+    lineEnd[l - first] = i;
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
   geometry.setAttribute('aDir', new THREE.BufferAttribute(dir, 4, true));
   geometry.setAttribute('aAlong', new THREE.BufferAttribute(along, 1));
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
-  geometry.computeBoundingSphere();
+  return { geometry, lineEnd, first, last, points };
+}
+
+/**
+ * @param {{lineCount: number, pointCount: number, counts: Uint16Array, positions: Float32Array}} data
+ * @param {string} colour
+ */
+export function createFibres(data, colour) {
+  const { lineCount, counts, positions } = data;
   const material = new THREE.ShaderMaterial({
     vertexShader,
     fragmentShader,
@@ -131,21 +153,43 @@ export function createFibres(data, colour) {
       uPixel: { value: 0.001 },
       uDirection: { value: 0 },
       uReveal: { value: 0 },
+      uStagger: { value: 0.5 },
       uPresence: { value: 1 },
       uAmbient: { value: 0.26 },
       uNear: { value: 300 },
       uFar: { value: 600 },
     },
   });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.frustumCulled = false;
+  const group = new THREE.Group();
+  const pieces = [];
+  let first = 0;
+  let start = 0;
+  while (first < lineCount) {
+    let last = first;
+    let points = 0;
+    while (last < lineCount && (points + counts[last]) * 2 <= PIECE_VERTICES) points += counts[last++];
+    if (last === first) throw new Error('a streamline is too long for one piece');
+    const piece = buildPiece(positions, counts, first, last, start);
+    const mesh = new THREE.Mesh(piece.geometry, material);
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    pieces.push({ ...piece, mesh });
+    first = last;
+    start += points;
+  }
+  const sphere = new THREE.Box3().setFromArray(positions).getBoundingSphere(new THREE.Sphere());
   return {
-    mesh,
+    group,
+    uniforms: material.uniforms,
+    sphere,
     lineCount,
-    /** @param {number} lines */
+    /** Draws the first n lines; they are a fair sample of the bundle. @param {number} lines */
     setLines(lines) {
       const n = Math.max(1, Math.min(lineCount, Math.round(lines)));
-      geometry.setDrawRange(0, lineEnd[n - 1]);
+      for (const piece of pieces) {
+        piece.mesh.visible = n > piece.first;
+        if (piece.mesh.visible) piece.geometry.setDrawRange(0, piece.lineEnd[Math.min(n, piece.last) - piece.first - 1]);
+      }
     },
   };
 }

@@ -8,12 +8,12 @@
   "tracts": [
     {
       "id": "af", "name": "Arcuate fasciculus", "abbr": "AF", "group": "association", "side": "Left hemisphere", "legacy": "L_AF.glb",
-      "text": "Curves around the end of the lateral sulcus and connects the posterior temporal cortex with the inferior frontal gyrus. Damage to the left arcuate fasciculus is associated with conduction aphasia.",
+      "text": "Arches around the lateral sulcus and connects the temporal lobe with the inferior frontal gyrus.",
       "bundles": [{ "id": "af", "colour": "#0ce7de" }]
     },
     {
       "id": "cingulum", "name": "Cingulum", "abbr": "C", "group": "association", "side": "Left hemisphere", "legacy": "L_CG.glb",
-      "text": "Runs inside the cingulate gyrus above the corpus callosum and continues into the parahippocampal gyrus. It links frontal, parietal and medial temporal cortex.",
+      "text": "Runs inside the cingulate gyrus, above the corpus callosum, and on into the parahippocampal gyrus.",
       "bundles": [
         { "id": "c-fp", "name": "Frontal parietal", "colour": "#3ce79e" },
         { "id": "c-fph", "name": "Frontal parahippocampal", "colour": "#7de70c" },
@@ -24,37 +24,37 @@
     },
     {
       "id": "emc", "name": "Extreme capsule", "abbr": "EMC", "group": "association", "side": "Left hemisphere", "legacy": "L_EMC.glb",
-      "text": "Passes between the claustrum and the insula and connects the inferior frontal cortex with the superior temporal cortex.",
+      "text": "Passes between the claustrum and the insula and connects the frontal lobe with the temporal lobe.",
       "bundles": [{ "id": "emc", "colour": "#e75eac" }]
     },
     {
       "id": "fat", "name": "Frontal aslant tract", "abbr": "FAT", "group": "association", "side": "Left hemisphere", "legacy": "L_FAT.glb",
-      "text": "Connects the supplementary motor areas of the superior frontal gyrus with the inferior frontal gyrus. It takes part in starting speech.",
+      "text": "Connects the superior frontal gyrus with the inferior frontal gyrus.",
       "bundles": [{ "id": "fat", "colour": "#e74364" }]
     },
     {
       "id": "ifof", "name": "Inferior fronto-occipital fasciculus", "abbr": "IFOF", "group": "association", "side": "Left hemisphere", "legacy": "L_IFOF.glb",
-      "text": "Connects the occipital and parietal cortex with the frontal lobe. It passes through the temporal stem and the floor of the extreme capsule.",
+      "text": "Connects the occipital lobe with the frontal lobe.",
       "bundles": [{ "id": "ifof", "colour": "#e7c000" }]
     },
     {
       "id": "ilf", "name": "Inferior longitudinal fasciculus", "abbr": "ILF", "group": "association", "side": "Left hemisphere", "legacy": "L_ILF.glb",
-      "text": "Connects the occipital lobe with the anterior temporal lobe. It carries visual information used to recognise objects and faces.",
+      "text": "Connects the occipital lobe with the anterior temporal lobe.",
       "bundles": [{ "id": "ilf", "colour": "#0072e7" }]
     },
     {
       "id": "mdlf", "name": "Middle longitudinal fasciculus", "abbr": "MdLF", "group": "association", "side": "Left hemisphere", "legacy": "L_mLF.glb",
-      "text": "Runs inside the superior temporal gyrus and connects it with the parietal and occipital cortex.",
+      "text": "Runs inside the superior temporal gyrus to the parietal and occipital lobes.",
       "bundles": [{ "id": "mdlf", "colour": "#0057e7" }]
     },
     {
       "id": "pat", "name": "Parietal aslant tract", "abbr": "PAT", "group": "association", "side": "Left hemisphere", "legacy": "L_PAT.glb",
-      "text": "Runs vertically in the parietal lobe and connects the superior parietal lobule with the inferior parietal lobule.",
+      "text": "Runs vertically in the parietal lobe, between its superior and inferior lobules.",
       "bundles": [{ "id": "pat", "colour": "#7f5ee7" }]
     },
     {
       "id": "slf", "name": "Superior longitudinal fasciculus", "abbr": "SLF", "group": "association", "side": "Left hemisphere", "legacy": "L_SLF.glb",
-      "text": "Connects the parietal lobe with the frontal lobe in three branches, which end in the superior, middle and inferior frontal gyri.",
+      "text": "Connects the parietal lobe with the frontal lobe in three branches.",
       "bundles": [
         { "id": "slf1", "name": "SLF I", "colour": "#e76500" },
         { "id": "slf2", "name": "SLF II", "colour": "#e78000" },
@@ -68,22 +68,22 @@
     },
     {
       "id": "vof", "name": "Vertical occipital fasciculus", "abbr": "VOF", "group": "association", "side": "Left hemisphere", "legacy": "L_VOF.glb",
-      "text": "Runs vertically in the occipital lobe and connects its dorsal and ventral visual areas.",
+      "text": "Runs vertically in the occipital lobe, between its dorsal and ventral surfaces.",
       "bundles": [{ "id": "vof", "colour": "#e70b00" }]
     },
     {
       "id": "ar", "name": "Acoustic radiation", "abbr": "AR", "group": "projection", "side": "Left hemisphere", "legacy": "AR_L.glb",
-      "text": "Carries auditory fibres from the medial geniculate nucleus of the thalamus to the primary auditory cortex in Heschl's gyrus.",
+      "text": "Carries hearing from the thalamus to the auditory cortex.",
       "bundles": [{ "id": "ar", "colour": "#e73f04" }]
     },
     {
       "id": "cbt", "name": "Corticobulbar tract", "abbr": "CBT", "group": "projection", "side": "Left hemisphere", "legacy": "CBT_L.glb",
-      "text": "Descends from the motor cortex through the internal capsule to the motor nuclei of the cranial nerves in the brainstem.",
+      "text": "Descends from the motor cortex to the cranial nerve nuclei of the brainstem.",
       "bundles": [{ "id": "cbt", "colour": "#aae7c8" }]
     },
     {
       "id": "cpt", "name": "Corticopontine tract", "abbr": "CPT", "group": "projection", "side": "Left hemisphere", "legacy": "CPT_L.glb",
-      "text": "Descends from frontal, parietal and occipital cortex through the internal capsule and the cerebral peduncle to the pontine nuclei. The pontine nuclei relay to the cerebellum.",
+      "text": "Descends from the cortex to the pons, which relays to the cerebellum.",
       "bundles": [
         { "id": "cpt-f", "name": "Frontal", "colour": "#cae700" },
         { "id": "cpt-o", "name": "Occipital", "colour": "#11e782" },
@@ -92,7 +92,7 @@
     },
     {
       "id": "cs", "name": "Corticostriatal tract", "abbr": "CS", "group": "projection", "side": "Left hemisphere", "legacy": "CS_L.glb",
-      "text": "Projects from the cerebral cortex to the caudate nucleus and the putamen.",
+      "text": "Projects from the cortex to the striatum.",
       "bundles": [
         { "id": "cs-a", "name": "Anterior", "colour": "#e783e1" },
         { "id": "cs-p", "name": "Posterior", "colour": "#e040e7" },
@@ -101,37 +101,37 @@
     },
     {
       "id": "cst", "name": "Corticospinal tract", "abbr": "CST", "group": "projection", "side": "Left hemisphere", "legacy": "CST_L.glb",
-      "text": "Descends from the motor cortex through the corona radiata, the posterior limb of the internal capsule and the brainstem to the spinal cord. It carries the commands for voluntary movement.",
+      "text": "Descends from the motor cortex to the spinal cord and carries voluntary movement.",
       "bundles": [{ "id": "cst", "colour": "#e7de00" }]
     },
     {
       "id": "drtt", "name": "Dentatorubrothalamic tract", "abbr": "DRTT", "group": "projection", "side": "Left hemisphere", "legacy": "DRTT_L.glb",
-      "text": "Leaves the dentate nucleus of the cerebellum through the superior cerebellar peduncle, crosses in the midbrain and passes the red nucleus to reach the thalamus.",
+      "text": "Runs from the dentate nucleus of the cerebellum, past the red nucleus, to the thalamus.",
       "bundles": [{ "id": "drtt", "colour": "#5d5ae7" }]
     },
     {
       "id": "fx", "name": "Fornix", "abbr": "F", "group": "projection", "side": "Left hemisphere", "legacy": "F_L.glb",
-      "text": "Arches from the hippocampus beneath the corpus callosum to the mammillary body and the septal area. Most of the hippocampus's output travels in it.",
+      "text": "Arches from the hippocampus to the mammillary body.",
       "bundles": [{ "id": "fx", "colour": "#6eb7e7" }]
     },
     {
       "id": "ml", "name": "Medial lemniscus", "abbr": "ML", "group": "projection", "side": "Left hemisphere", "legacy": "ML_L.glb",
-      "text": "Carries fine touch, vibration and proprioception from the dorsal column nuclei of the medulla to the thalamus.",
+      "text": "Carries touch and proprioception from the medulla to the thalamus.",
       "bundles": [{ "id": "ml", "colour": "#0982e7" }]
     },
     {
       "id": "or", "name": "Optic radiation", "abbr": "OR", "group": "projection", "side": "Left hemisphere", "legacy": "OR_L.glb",
-      "text": "Runs from the lateral geniculate nucleus of the thalamus to the primary visual cortex. Its anterior fibres loop forward through the temporal lobe as Meyer's loop.",
+      "text": "Carries vision from the thalamus to the visual cortex.",
       "bundles": [{ "id": "or", "colour": "#e782aa" }]
     },
     {
       "id": "rst", "name": "Reticulospinal tract", "abbr": "RST", "group": "projection", "side": "Left hemisphere", "legacy": "RST_L.glb",
-      "text": "Descends from the reticular formation of the brainstem to the spinal cord. It contributes to posture and locomotion.",
+      "text": "Descends from the reticular formation of the brainstem to the spinal cord.",
       "bundles": [{ "id": "rst", "colour": "#aae700" }]
     },
     {
       "id": "tr", "name": "Thalamic radiation", "abbr": "TR", "group": "projection", "side": "Left hemisphere", "legacy": "TR_L.glb",
-      "text": "Connects the thalamus with the cerebral cortex through the internal capsule, in anterior, superior and posterior parts.",
+      "text": "Connects the thalamus with the cortex.",
       "bundles": [
         { "id": "tr-a", "name": "Anterior", "colour": "#4b50e7" },
         { "id": "tr-p", "name": "Posterior", "colour": "#1acde7" },
@@ -140,17 +140,17 @@
     },
     {
       "id": "ac", "name": "Anterior commissure", "abbr": "AC", "group": "commissural", "side": "Both hemispheres", "legacy": "AC.glb",
-      "text": "Crosses the midline in front of the fornix and connects the temporal lobes and the olfactory structures of the two hemispheres.",
+      "text": "Crosses the midline in front of the fornix and connects the two temporal lobes.",
       "bundles": [{ "id": "ac", "colour": "#5a00e7" }]
     },
     {
       "id": "cc", "name": "Corpus callosum", "abbr": "CC", "group": "commissural", "side": "Both hemispheres", "legacy": "CC.glb",
-      "text": "Connects the cortex of the two hemispheres. It is the largest fibre bundle in the brain.",
+      "text": "Connects the two hemispheres. It is the largest tract in the brain.",
       "bundles": [{ "id": "cc", "colour": "#e70b43" }]
     },
     {
       "id": "cerebellum", "name": "Cerebellum", "abbr": "CB", "group": "cerebellar", "side": "Left hemisphere and midline", "legacy": "L_CB.glb",
-      "text": "The fibres of the cerebellar hemisphere, the vermis and the three cerebellar peduncles. The inferior and middle peduncles carry input from the spinal cord, the brainstem and the pons. Most of the output leaves in the superior peduncle.",
+      "text": "The fibres of the cerebellar hemisphere, the vermis and the three peduncles.",
       "bundles": [
         { "id": "cb", "name": "Cerebellar hemisphere", "colour": "#002de7" },
         { "id": "icp", "name": "Inferior cerebellar peduncle", "colour": "#005ce7" },
@@ -162,7 +162,7 @@
   ],
   "whole": {
     "id": "whole", "name": "Whole brain", "abbr": "", "side": "Both hemispheres", "legacy": "5k_tracts_mesh.glb",
-    "text": "Six thousand streamlines sampled from a whole-brain tractogram of 75,000.",
+    "text": "Six thousand streamlines from a whole-brain tractogram.",
     "bundles": [{ "id": "whole", "colour": "#d8d2c4" }]
   }
 }

@@ -16,7 +16,10 @@ export const VIEWS = {
   bottom: [0, -1, -0.001],
 };
 
+/** @typedef {keyof typeof VIEWS} ViewName */
+
 const settle = (/** @type {number} */ t) => 1 - Math.pow(1 - t, 4);
+const glide = (/** @type {number} */ t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /** @param {HTMLCanvasElement} canvas @param {{reducedMotion: boolean}} options */
 export function createStage(canvas, options) {
@@ -29,7 +32,7 @@ export function createStage(canvas, options) {
   const camera = new THREE.PerspectiveCamera(FOV, 1, 10, 2000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.09;
+  controls.dampingFactor = 0.08;
   controls.rotateSpeed = 0.75;
   controls.zoomSpeed = 0.8;
   controls.minDistance = 90;
@@ -39,8 +42,10 @@ export function createStage(canvas, options) {
   const running = new Set();
   /** @type {Array<(camera: THREE.PerspectiveCamera, pixel: number) => void>} */
   const beforeRender = [];
+  /** @type {Array<(view: ViewName | null) => void>} */
+  const viewListeners = [];
+  const offset = new THREE.Vector2();
   let queued = false;
-  let offset = new THREE.Vector2();
 
   const distanceFor = () => {
     const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
@@ -74,18 +79,26 @@ export function createStage(canvas, options) {
     invalidate();
   }
 
-  /** @param {number} duration @param {(t: number) => void} apply */
-  function animate(duration, apply) {
+  /**
+   * @param {number} duration
+   * @param {(t: number) => void} apply called with eased progress, ending on exactly 1
+   * @param {{delay?: number, ease?: (t: number) => number}} [timing]
+   * @returns {() => void} cancels the animation where it stands
+   */
+  function animate(duration, apply, timing = {}) {
     if (options.reducedMotion || duration <= 0) {
       apply(1);
       invalidate();
       return () => {};
     }
+    const ease = timing.ease ?? settle;
+    const delay = timing.delay ?? 0;
     let start = 0;
     const step = (/** @type {number} */ now) => {
-      if (!start) start = now;
+      if (!start) start = now + delay;
+      if (now < start) return true;
       const t = Math.min(1, (now - start) / duration);
-      apply(settle(t));
+      apply(t >= 1 ? 1 : ease(t));
       return t < 1;
     };
     running.add(step);
@@ -94,28 +107,51 @@ export function createStage(canvas, options) {
   }
 
   let cancelView = () => {};
-  /** @param {keyof typeof VIEWS} name @param {boolean} [instant] */
-  function setView(name, instant) {
+  const announce = (/** @type {ViewName | null} */ view) => viewListeners.forEach((fn) => fn(view));
+
+  /** @param {ViewName} name @param {{duration?: number, ease?: (t: number) => number}} [timing] */
+  function setView(name, timing = {}) {
     cancelView();
     const from = camera.position.clone().sub(controls.target);
     const to = new THREE.Vector3(...VIEWS[name]).normalize().multiplyScalar(distanceFor());
     const fromTarget = controls.target.clone();
     const a = new THREE.Spherical().setFromVector3(from);
     const b = new THREE.Spherical().setFromVector3(to);
-    let dTheta = b.theta - a.theta;
-    if (dTheta > Math.PI) dTheta -= 2 * Math.PI;
-    if (dTheta < -Math.PI) dTheta += 2 * Math.PI;
+    let turn = b.theta - a.theta;
+    if (turn > Math.PI) turn -= 2 * Math.PI;
+    if (turn < -Math.PI) turn += 2 * Math.PI;
     const s = new THREE.Spherical();
-    cancelView = animate(instant ? 0 : 700, (t) => {
-      s.set(a.radius + (b.radius - a.radius) * t, a.phi + (b.phi - a.phi) * t, a.theta + dTheta * t);
-      controls.target.copy(fromTarget).multiplyScalar(1 - t);
-      camera.position.setFromSpherical(s).add(controls.target);
-      camera.lookAt(controls.target);
-    });
+    announce(name);
+    cancelView = animate(
+      timing.duration ?? 800,
+      (t) => {
+        s.set(a.radius + (b.radius - a.radius) * t, a.phi + (b.phi - a.phi) * t, a.theta + turn * t);
+        controls.target.copy(fromTarget).multiplyScalar(1 - t);
+        camera.position.setFromSpherical(s).add(controls.target);
+        camera.lookAt(controls.target);
+      },
+      { ease: timing.ease },
+    );
+  }
+
+  /** Places the camera off the left view, then glides to it. */
+  function open() {
+    const s = new THREE.Spherical().setFromVector3(new THREE.Vector3(...VIEWS.left));
+    s.radius = distanceFor() * 1.22;
+    s.theta -= 0.62;
+    s.phi -= 0.16;
+    camera.position.setFromSpherical(s);
+    camera.lookAt(controls.target);
+    setView('left', { duration: 3200, ease: glide });
   }
 
   controls.addEventListener('change', invalidate);
-  controls.addEventListener('start', () => cancelView());
+  controls.addEventListener('start', () => {
+    cancelView();
+    announce(null);
+    canvas.classList.add('held');
+  });
+  controls.addEventListener('end', () => canvas.classList.remove('held'));
   new ResizeObserver(resize).observe(canvas);
   document.addEventListener('visibilitychange', () => document.hidden || invalidate());
 
@@ -126,17 +162,15 @@ export function createStage(canvas, options) {
     invalidate,
     animate,
     setView,
+    open,
     /** @param {(camera: THREE.PerspectiveCamera, pixel: number) => void} fn */
     onRender: (fn) => beforeRender.push(fn),
+    /** @param {(view: ViewName | null) => void} fn */
+    onView: (fn) => viewListeners.push(fn),
     /** Shifts the picture so its centre sits clear of the panels. @param {number} x @param {number} y */
     setOffset(x, y) {
       offset.set(x, y);
       resize();
-    },
-    /** @param {string} css */
-    setGround(css) {
-      renderer.setClearColor(new THREE.Color(css), 1);
-      invalidate();
     },
   };
 }
